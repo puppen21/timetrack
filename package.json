@@ -1,0 +1,19 @@
+{
+  "name": "timetrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first multi-user time tracking PWA built with Express, PostgreSQL, and vanilla JavaScript",
+  "main": "server.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "set-password": "node server.js set-password"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
+}

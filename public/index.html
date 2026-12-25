@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Timetrack</title>
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Timetrack">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="auth" hidden>
+    <div class="acard">
+      <h1>Timetrack</h1>
+      <div id="vForms">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tIn" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" id="tUp" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="fIn">
+          <label>Username<input id="inU" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="32" required></label>
+          <label>Password<input id="inP" name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+          <button type="submit" class="go">Sign in</button>
+          <button type="button" class="lnk" id="toRec">Forgot your password?</button>
+        </form>
+        <form id="fUp" hidden>
+          <label>Username<input id="upU" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" minlength="3" maxlength="32" required></label>
+          <label>Password<input id="upP" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+          <p class="note">At least 10 characters. Hours already on this device are added to your new account.</p>
+          <button type="submit" class="go">Create account</button>
+        </form>
+        <form id="fRec" hidden>
+          <label>Username<input id="rcU" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="32" required></label>
+          <label>Recovery code<input id="rcC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR" maxlength="24" required></label>
+          <label>New password<input id="rcP" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+          <button type="submit" class="go">Reset password</button>
+          <button type="button" class="lnk" id="toIn">Back to sign in</button>
+        </form>
+        <p id="authErr" role="alert"></p>
+      </div>
+      <div id="vCodes" hidden>
+        <h2>Save your recovery codes</h2>
+        <p class="note">If you forget your password, one of these codes lets you reset it. Each works once. Keep them somewhere safe, because they cannot be shown again.</p>
+        <ol id="codeList"></ol>
+        <div class="row2">
+          <button type="button" id="codeDl">Download</button>
+          <button type="button" id="codeCp">Copy</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="codeOk"> I have saved these codes</label>
+        <button type="button" class="go" id="codeGo" disabled>Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <header>
+      <h1>timetrack</h1>
+      <div class="hb">
+        <span class="badge" id="syncB">local only</span>
+        <span class="badge" id="badge">idle</span>
+      </div>
+    </header>
+
+    <section id="hero" hidden>
+      <div>
+        <small>Now tracking</small>
+        <b id="hTime">00:00:00</b>
+        <span id="hSub"></span>
+      </div>
+      <button type="button" id="hStop">Stop</button>
+    </section>
+
+    <div id="banner" role="status"></div>
+
+    <div id="guard" role="alertdialog" aria-labelledby="gt" hidden>
+      <p id="gt"></p>
+      <div class="grow">
+        <button type="button" id="gKeep">Still going</button>
+        <button type="button" id="gStop">Stop now</button>
+      </div>
+      <fieldset id="gPick">
+        <legend>Or it really ended earlier. When did you stop?</legend>
+        <div class="chips" id="gChips"></div>
+        <label id="gTimeL" hidden>Time you stopped <input type="time" id="gTime"></label>
+        <p id="gPrev" aria-live="polite"></p>
+        <button type="button" id="gAtB" disabled>Stop at that time</button>
+      </fieldset>
+      <p class="err" id="gerr"></p>
+    </div>
+
+    <div class="stats">
+      <div><small>today</small><b id="sToday"></b></div>
+      <div><small id="sSemL"></small><b id="sSem"></b></div>
+      <div><small>lifetime</small><b id="sLife"></b></div>
+    </div>
+
+    <section class="fl">
+      <h2>topics</h2>
+      <div class="toolbar">
+        <select id="semsel" aria-label="Semester"></select>
+        <button type="button" id="semadd">+ Semester</button>
+      </div>
+      <form class="addrow" id="semf" hidden>
+        <input id="newsem" maxlength="12" placeholder="New semester, e.g. 2026b" aria-label="New semester id" autocomplete="off">
+        <button type="submit">Create</button>
+      </form>
+      <p class="hint" id="semmsg" role="status" hidden></p>
+      <div id="wrap"><table id="topics"></table></div>
+      <p class="hint" id="tmsg" role="status"></p>
+      <p class="hint" id="aempty">No topics yet. Add your first topic below, then press Start on it.</p>
+      <form class="addrow" id="addf">
+        <input id="newt" maxlength="40" placeholder="New topic, e.g. Calculus 2" aria-label="New topic name" autocomplete="off">
+        <button type="submit">Add topic</button>
+      </form>
+      <p class="hint" id="addmsg" role="status"></p>
+    </section>
+
+    <div class="cols">
+      <section>
+        <h2>dashboard</h2>
+        <div id="dash"></div>
+      </section>
+    </div>
+
+    <section class="fl mt" id="trends">
+      <h2>history and trends</h2>
+      <div class="tr">
+        <p class="hint p0" id="tEmpty" hidden>No sessions yet. Charts appear after your first locked session.</p>
+        <div id="tBody" class="tr p0">
+          <div class="chips" id="tChips"></div>
+          <div class="tstats" id="tStats"></div>
+          <ol class="bars" id="tBars" aria-label="Time per period"></ol>
+          <h3>By topic, same period</h3>
+          <ol class="bars" id="tTopics" aria-label="Time per topic"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="fl mt">
+      <h2>sessions</h2>
+      <div id="swrap"><table id="sess"></table></div>
+      <p class="hint" id="smsg" role="status"></p>
+    </section>
+
+    <section class="fl mt">
+      <h2>backup</h2>
+      <div class="bk">
+        <p>Your hours are saved in this browser and synced to your account. A backup file is still a good safety net.</p>
+        <div class="row2" id="inst" hidden><button type="button" id="instB">Install Timetrack</button></div>
+        <p class="hint p0" id="iosHint" hidden>To install on iPhone or iPad: tap Share, then Add to Home Screen.</p>
+        <div class="row2">
+          <button type="button" id="bkExp">Export backup</button>
+          <label class="filebtn">Import backup<input type="file" id="bkFile" accept=".json,application/json"></label>
+        </div>
+        <p class="hint" id="bkMsg" role="status"></p>
+        <div id="bkImp" hidden>
+          <p id="bkSum"></p>
+          <div class="row2">
+            <button type="button" id="bkMerge">Merge (add only new sessions)</button>
+            <button type="button" id="bkRep"></button>
+          </div>
+        </div>
+        <details id="bkPaste">
+          <summary>Copy or paste instead</summary>
+          <textarea id="bkTxt" aria-label="Backup text" spellcheck="false"></textarea>
+          <div class="row2">
+            <button type="button" id="bkShow">Show my backup text</button>
+            <button type="button" id="bkLoad">Load from text</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="fl mt" id="acct">
+      <h2>account</h2>
+      <div class="bk">
+        <p>Signed in as <b id="acctName"></b>.</p>
+        <div class="row2"><button type="button" id="acLogout">Log out</button></div>
+        <details>
+          <summary>Change password</summary>
+          <div class="afields">
+            <input id="pwCur" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password">
+            <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (10+ characters)" aria-label="New password">
+            <button type="button" id="acPw">Change password</button>
+          </div>
+        </details>
+        <details>
+          <summary>Get new recovery codes</summary>
+          <div class="afields">
+            <input id="rgPw" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password">
+            <button type="button" id="acCodes">Create new codes</button>
+          </div>
+          <p class="hint p0">This replaces your old codes.</p>
+        </details>
+        <details>
+          <summary>Delete account</summary>
+          <div class="afields">
+            <input id="dlPw" type="password" autocomplete="current-password" placeholder="Your password" aria-label="Your password">
+            <button type="button" id="acDel"></button>
+          </div>
+          <p class="hint p0">This permanently deletes your account and all your hours.</p>
+        </details>
+        <p class="hint p0" id="acMsg" role="status"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
