@@ -48,6 +48,7 @@ An offline-first, multi-user time tracking Progressive Web App (PWA) for organiz
 
 ```text
 timetrack/
+├── docs/                      # README screenshots
 ├── public/
 │   ├── icons/                 # App & PWA icons (180px, 192px, 512px, maskable)
 │   ├── app.js                 # Client state, UI rendering, offline sync & auth
@@ -74,7 +75,7 @@ timetrack/
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/<puppen21>/timetrack.git
+git clone https://github.com/puppen21/timetrack.git
 cd timetrack
 npm install
 ```
